@@ -48,11 +48,14 @@ kotlin {
         languageVersion = KotlinVersion.KOTLIN_2_5
     }
 
-    // We don't support JS because we use RegEx features that have only been added in es2018 and Kotlin/JS is barely even at es2015
-//    js {
-//        browser()
-//        nodejs()
-//    }
+    js {
+        compilerOptions {
+            target = "es2020"
+        }
+
+        browser()
+        nodejs()
+    }
 
     jvm {
         compilerOptions {
