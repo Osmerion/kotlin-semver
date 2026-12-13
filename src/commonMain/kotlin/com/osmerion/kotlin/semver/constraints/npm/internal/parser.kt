@@ -30,7 +30,7 @@ import com.osmerion.kotlin.semver.constraints.npm.NpmConstraintFormat
 import com.osmerion.kotlin.semver.internal.PreRelease
 
 internal fun NpmConstraintFormat.parseRange(source: CharSequence): List<VersionPredicate> {
-    var source = SemVerPatterns.HYPHEN_RANGE.replace(source) { m ->
+    var range = SemVerPatterns.HYPHEN_RANGE.replace(source) { m ->
         if (tryParseNpmVersionDescriptor(m.value) != null) {
             m.value
         } else {
@@ -38,254 +38,143 @@ internal fun NpmConstraintFormat.parseRange(source: CharSequence): List<VersionP
         }
     }
 
-    // Comparator Trim: `> 1.2.3 < 1.2.5` => `>1.2.3 <1.2.5`
-    source = SemVerPatterns.COMPARATOR_TRIM.replace(source) { m ->
+    // `> 1.2.3` => `>1.2.3`
+    range = SemVerPatterns.COMPARATOR_TRIM.replace(range) { m ->
         "${m.groupValues[1]}${m.groupValues[2]}${m.groupValues[3]}"
     }
 
-    // Tilde Trim: `~ 1.2.3` => `~1.2.3`
-    source = SemVerPatterns.TILDE_TRIM.replace(source) { m ->
-        "~"
+    // `~ 1.2.3` => `~1.2.3`
+    range = SemVerPatterns.TILDE_TRIM.replace(range) { m -> "${m.groupValues[1]}~" }
+
+    // `^ 1.2.3` => `^1.2.3`
+    range = SemVerPatterns.CARET_TRIM.replace(range) { m -> "${m.groupValues[1]}^" }
+
+    // `v 1.2.3` => `v1.2.3`
+    range = SemVerPatterns.X_RANGE_LOOSE.replace(range) { m ->
+        "${m.groupValues[1].replace(SemVerPatterns.WHITESPACE, "")}${m.groupValues[2]}"
     }
 
-    // Caret Trim: `^ 1.2.3` => `^1.2.3`
-    source = SemVerPatterns.CARET_TRIM.replace(source) { m ->
-        "^${m.groupValues[1]}"
-    }
-
-    // Prefix Trim: `v 1.2.3` => `v1.2.3`
-    source = SemVerPatterns.X_RANGE_LOOSE.replace(source) { m ->
-        "${m.groupValues[1].replace("\\s*".toRegex(), "")}${m.groupValues[2]}"
-    }
-
-    // TODO This blocks us from support Kotlin/JS because lookbehind is an es2018 feature and Kotlin is barely even at es2015
-    val predicates = source.split("(?<!-)\\s+(?!-)".toRegex())
-        .map { comp -> parsePredicate(comp) }
-
-    return predicates
+    return range.split(SemVerPatterns.RANGE_SEPARATOR).map { parsePredicate(it) }
 }
 
-private fun NpmConstraintFormat.parsePredicate(comp: String): VersionPredicate {
-    val comp = comp.replace(SemVerPatterns.BUILD, "").trim()
+private fun NpmConstraintFormat.parsePredicate(source: String): VersionPredicate {
+    val comp = source.replace(SemVerPatterns.BUILD, "").trim()
 
-    val descriptor = tryParseNpmVersionDescriptor(comp)
-    if (descriptor != null) return XVersionRange(format = this, descriptor = descriptor)
-
-    hyphenReplace(comp)?.let { return it }
+    tryParseNpmVersionDescriptor(comp)?.let { return XVersionRange(format = this, descriptor = it) }
+    parseHyphenRange(comp)?.let { return it }
 
     val op = comp.startsWithOperator()
 
     return when {
         op != null -> ComparatorPredicate(
             format = this,
-            descriptor = parseNpmVersionDescriptor(comp.substring(startIndex = op.toString().length)),
+            descriptor = parseNpmVersionDescriptor(comp.substring(op.toString().length)),
             op = op
         )
         isX(comp) -> AnyVersion(comp)
         comp.startsWith("^") -> parseCaret(comp)
         comp.startsWith("~") -> parseTilde(comp)
-        else -> {
-            val descriptor = parseNpmVersionDescriptor(comp)
-            XVersionRange(format = this, descriptor = descriptor)
-        }
+        else -> XVersionRange(format = this, descriptor = parseNpmVersionDescriptor(comp))
     }
 }
 
 private fun NpmConstraintFormat.parseTilde(comp: String): TildeVersionRange {
-    val (match) = (if (isStrict) SemVerPatterns.TILDE else SemVerPatterns.TILDE_LOOSE).matchEntire(comp)?.destructured ?: throw ConstraintFormatException("Invalid tilde range: $comp")
-    return TildeVersionRange(format = this, parseNpmVersionDescriptor(match))
+    val regex = if (isStrict) SemVerPatterns.TILDE else SemVerPatterns.TILDE_LOOSE
+    val match = regex.matchEntire(comp) ?: throw ConstraintFormatException("Invalid tilde range: $comp")
+
+    // Group 1 is the whole version, including any prefix.
+    return TildeVersionRange(format = this, parseNpmVersionDescriptor(match.groupValues[1]))
 }
 
 private fun NpmConstraintFormat.parseCaret(comp: String): CaretVersionRange {
-    val (_, match) = (if (isStrict) SemVerPatterns.CARET else SemVerPatterns.CARET_LOOSE).matchEntire(comp)?.destructured ?: throw ConstraintFormatException("Invalid caret range: $comp")
-    return CaretVersionRange(parseNpmVersionDescriptor(match))
+    val regex = if (isStrict) SemVerPatterns.CARET else SemVerPatterns.CARET_LOOSE
+    val match = regex.matchEntire(comp) ?: throw ConstraintFormatException("Invalid caret range: $comp")
+
+    // Group 1 is the prefix, group 2 is the version.
+    return CaretVersionRange(parseNpmVersionDescriptor(match.groupValues[2]))
 }
 
-private fun NpmConstraintFormat.hyphenReplace(source: CharSequence): VersionPredicate? {
-    val m = (if (isStrict) SemVerPatterns.HYPHEN_RANGE else SemVerPatterns.HYPHEN_RANGE_LOOSE).matchEntire(source) ?: return null
+private fun NpmConstraintFormat.parseHyphenRange(source: CharSequence): VersionPredicate? {
+    val regex = if (isStrict) SemVerPatterns.HYPHEN_RANGE else SemVerPatterns.HYPHEN_RANGE_LOOSE
+    val groups = regex.matchEntire(source)?.groupValues ?: return null
 
-    // Groups:
-    // 1=from, 2=fM, 3=fm, 4=fp, 5=fpr, 6=fb
-    // 7=to,   8=tM, 9=tm, 10=tp, 11=tpr
-
-    // Note: The capture groups logic depends heavily on the exact regex structure.
-    // Assuming standard SemVer regex structure where a full version has ~5 groups.
-
-    val fM = m.groupValues[4]
-    val fm = m.groupValues[5]
-    val fp = m.groupValues[6]
-    val fpr = m.groupValues[7].let { if (it.isNotBlank()) PreRelease(it) else null }
-
-    // fb (6) ignored
-
-    val tM = m.groupValues[12]
-    val tm = m.groupValues[13]
-    val tp = m.groupValues[14]
-    val tpr = m.groupValues[15].let { if (it.isNotBlank()) PreRelease(it) else null }
-
-//    if (isX(fM)) from = ""
-//    else if (isX(fm)) from = ">=$fM.0.0${if (incPr) "-0" else ""}"
-//    else if (isX(fp)) from = ">=$fM.$fm.0${if (incPr) "-0" else ""}"
-//    else if (fpr.isNotEmpty()) from = ">=$from"
-//    else from = ">=$from${if (incPr) "-0" else ""}"
-//
-//    if (isX(tM)) to = ""
-//    else if (isX(tm)) to = "<${tM.toInt() + 1}.0.0-0"
-//    else if (isX(tp)) to = "<$tM.${tm.toInt() + 1}.0-0"
-//    else if (tpr.isNotEmpty()) to = "<=$tM.$tm.$tp-$tpr"
-//    else if (incPr) to = "<$tM.$tm.${tp.toInt() + 1}-0"
-//    else to = "<=$to"
+    // Each side has: whole, prefix, version, major, minor, patch, pre-release, build.
+    fun descriptor(offset: Int) = RegularNpmVersionDescriptor(
+        groups[offset],
+        groups[offset + 1],
+        groups[offset + 2],
+        groups[offset + 3].takeIf { it.isNotEmpty() }?.let { PreRelease(it) }
+    )
 
     return HyphenVersionRange(
         format = this,
-        lowerBound = RegularNpmVersionDescriptor(fM, fm, fp, fpr),
-        upperBound = RegularNpmVersionDescriptor(tM, tm, tp, tpr)
+        lowerBound = descriptor(offset = 4),
+        upperBound = descriptor(offset = 12)
     )
 }
 
-// -- Utilities --
-
-internal fun isX(id: String?): Boolean = id == null || id == "" || id.lowercase() == "x" || id == "*"
+internal fun isX(id: String?): Boolean = id.isNullOrEmpty() || id == "*" || id.equals("x", ignoreCase = true)
 
 /**
- * Regex Definitions.
- * Reconstructed based on standard SemVer patterns used in node-semver.
+ * Regular expressions, based on the patterns used by node-semver.
+ *
+ * Fragments are `const val` strings rather than [Regex] instances because `Regex.toString()` is platform-specific
+ * (on JS it yields `/pattern/flags`), so a [Regex] must never be interpolated into another pattern.
  */
 internal object SemVerPatterns {
 
-    private val LETTERDASHNUMBER = "[a-zA-Z0-9-]".toRegex()
+    private const val IDENTIFIER_CHAR = """[a-zA-Z0-9-]"""
 
-    // ## Numeric Identifier
-    // A single `0`, or a non-zero digit followed by zero or more digits.
+    private const val NUMERIC = """0|[1-9]\d*"""
+    private const val NUMERIC_LOOSE = """\d+"""
+    private const val NON_NUMERIC = """\d*[a-zA-Z-]$IDENTIFIER_CHAR*"""
 
-    private val NUMERIC_IDENTIFIER = "0|[1-9]\\d*".toRegex()
-    private val NUMERIC_IDENTIFIER_LOOSE = "\\d+".toRegex()
+    // Non-numeric identifiers must come first in the alternation.
+    private const val PRERELEASE_IDENTIFIER = """(?:$NON_NUMERIC|$NUMERIC)"""
+    private const val PRERELEASE_IDENTIFIER_LOOSE = """(?:$NON_NUMERIC|$NUMERIC_LOOSE)"""
 
-    // ## Non-numeric Identifier
-    // Zero or more digits, followed by a letter or hyphen, and then zero or
-    // more letters, digits, or hyphens.
+    private const val PRERELEASE = """(?:-($PRERELEASE_IDENTIFIER(?:\.$PRERELEASE_IDENTIFIER)*))"""
+    private const val PRERELEASE_LOOSE = """(?:-?($PRERELEASE_IDENTIFIER_LOOSE(?:\.$PRERELEASE_IDENTIFIER_LOOSE)*))"""
 
-    private val NONNUMERIC_IDENTIFIER = "\\d*[a-zA-Z-]$LETTERDASHNUMBER*".toRegex()
+    private const val BUILD_PLAIN = """(?:\+($IDENTIFIER_CHAR+(?:\.$IDENTIFIER_CHAR+)*))"""
 
-    // ## Main Version
-    // Three dot-separated numeric identifiers.
+    private const val MAIN_VERSION_LOOSE = """($NUMERIC_LOOSE)\.($NUMERIC_LOOSE)\.($NUMERIC_LOOSE)"""
+    private const val LOOSE_PLAIN = """([v=\s]*)$MAIN_VERSION_LOOSE$PRERELEASE_LOOSE?$BUILD_PLAIN?"""
 
-    private val MAIN_VERSION = "($NUMERIC_IDENTIFIER)\\.($NUMERIC_IDENTIFIER)\\.($NUMERIC_IDENTIFIER)".toRegex()
-    private val MAIN_VERSION_LOOSE = "($NUMERIC_IDENTIFIER_LOOSE)\\.($NUMERIC_IDENTIFIER_LOOSE)\\.($NUMERIC_IDENTIFIER_LOOSE)".toRegex()
+    private const val X_IDENTIFIER = """$NUMERIC|x|X|\*"""
+    private const val X_IDENTIFIER_LOOSE = """$NUMERIC_LOOSE|x|X|\*"""
 
-    // ## Pre-release Version Identifier
-    // A numeric identifier, or a non-numeric identifier.
-    // Non-numeric identifiers include numeric identifiers but can be longer.
-    // Therefore non-numeric identifiers must go first.
+    private const val X_RANGE_PLAIN =
+        """([v=\s]*)(($X_IDENTIFIER)(?:\.($X_IDENTIFIER)(?:\.($X_IDENTIFIER)(?:$PRERELEASE)?$BUILD_PLAIN?)?)?)"""
+    private const val X_RANGE_PLAIN_LOOSE =
+        """([v=\s]*)(($X_IDENTIFIER_LOOSE)(?:\.($X_IDENTIFIER_LOOSE)(?:\.($X_IDENTIFIER_LOOSE)(?:$PRERELEASE_LOOSE)?$BUILD_PLAIN?)?)?)"""
 
-    private val PRERELEASE_IDENTIFIER = "(?:$NONNUMERIC_IDENTIFIER|$NUMERIC_IDENTIFIER)".toRegex()
-    private val PRERELEASE_IDENTIFIER_LOOSE = "(?:$NONNUMERIC_IDENTIFIER|$NUMERIC_IDENTIFIER_LOOSE)".toRegex()
+    private const val OPERATOR = """([<>]?=?)"""
+    private const val TILDE_OPERATOR = """(?:~>?)"""
+    private const val CARET_OPERATOR = """(?:\^)"""
 
-    // ## Pre-release Version
-    // Hyphen, followed by one or more dot-separated pre-release version
-    // identifiers.
+    val BUILD = Regex(BUILD_PLAIN)
+    val WHITESPACE = Regex("""\s+""")
 
-    private val PRERELEASE = "(?:-($PRERELEASE_IDENTIFIER(?:\\.$PRERELEASE_IDENTIFIER)*))".toRegex()
-    private val PRERELEASE_LOOSE = "(?:-?($PRERELEASE_IDENTIFIER_LOOSE(?:\\.$PRERELEASE_IDENTIFIER_LOOSE)*))".toRegex()
+    // Lookbehind requires ES2018.
+    val RANGE_SEPARATOR = Regex("""(?<!-)\s+(?!-)""")
 
-    // ## Build Metadata Identifier
-    // Any combination of digits, letters, or hyphens.
+    val X_RANGE = Regex("""^$X_RANGE_PLAIN$""")
+    val X_RANGE_LOOSE = Regex("""^$X_RANGE_PLAIN_LOOSE$""")
 
-    private val BUILD_IDENTIFIER = "$LETTERDASHNUMBER+".toRegex()
+    val COMPARATOR_TRIM = Regex("""(\s*)$OPERATOR\s*($LOOSE_PLAIN|$X_RANGE_PLAIN)""")
+    val TILDE_TRIM = Regex("""(\s*)$TILDE_OPERATOR\s+""")
+    val CARET_TRIM = Regex("""(\s*)$CARET_OPERATOR\s+""")
 
-    // ## Build Metadata
-    // Plus sign, followed by one or more period-separated build metadata
-    // identifiers.
+    val TILDE = Regex("""^$TILDE_OPERATOR($X_RANGE_PLAIN)$""")
+    val TILDE_LOOSE = Regex("""^$TILDE_OPERATOR($X_RANGE_PLAIN_LOOSE)$""")
 
-    val BUILD = "(?:\\+($BUILD_IDENTIFIER(?:\\.$BUILD_IDENTIFIER)*))".toRegex()
+    val CARET = Regex("""^$CARET_OPERATOR$X_RANGE_PLAIN$""")
+    val CARET_LOOSE = Regex("""^$CARET_OPERATOR$X_RANGE_PLAIN_LOOSE$""")
 
-    // ## Full Version String
-    // A main version, followed optionally by a pre-release version and
-    // build metadata.
+    val HYPHEN_RANGE = Regex("""^\s*($X_RANGE_PLAIN)\s*-\s*($X_RANGE_PLAIN)\s*$""")
+    val HYPHEN_RANGE_LOOSE = Regex("""^\s*($X_RANGE_PLAIN_LOOSE)\s*-\s*($X_RANGE_PLAIN_LOOSE)\s*$""")
 
-    // Note that the only major, minor, patch, and pre-release sections of
-    // the version string are capturing groups.  The build metadata is not a
-    // capturing group, because it should not ever be used in version
-    // comparison.
-
-    private val FULL_PLAIN = "v?$MAIN_VERSION$PRERELEASE?$BUILD?".toRegex()
-
-    private val FULL = "^$FULL_PLAIN$".toRegex()
-
-    private val LOOSE_PLAIN = "([v=\\s]*)$MAIN_VERSION_LOOSE$PRERELEASE_LOOSE?$BUILD?".toRegex()
-
-    private val LOOSE = "^$LOOSE_PLAIN$".toRegex()
-
-    private val GTLT = "([<>]?=?)".toRegex()
-
-    private val X_RANGE_IDENTIFIER = "$NUMERIC_IDENTIFIER|x|X|\\*".toRegex()
-    private val X_RANGE_IDENTIFIER_LOOSE = "$NUMERIC_IDENTIFIER_LOOSE|x|X|\\*".toRegex()
-
-    private val X_RANGE_PLAIN = "([v=\\s]*)(($X_RANGE_IDENTIFIER)(?:\\.($X_RANGE_IDENTIFIER)(?:\\.($X_RANGE_IDENTIFIER)(?:$PRERELEASE)?$BUILD?)?)?)".toRegex()
-    private val X_RANGE_PLAIN_LOOSE = "([v=\\s]*)(($X_RANGE_IDENTIFIER_LOOSE)(?:\\.($X_RANGE_IDENTIFIER_LOOSE)(?:\\.($X_RANGE_IDENTIFIER_LOOSE)(?:$PRERELEASE_LOOSE)?$BUILD?)?)?)".toRegex()
-
-    val X_RANGE = "^$X_RANGE_PLAIN$".toRegex()
-    val X_RANGE_LOOSE = "^$X_RANGE_PLAIN_LOOSE$".toRegex()
-
-    // Coercion.
-    // Extract anything that could conceivably be a part of a valid semver
-
-    val COERCEPLAIN = ""
-
-//        createToken('COERCEPLAIN', `${'(^|[^\\d])' +
-//            '(\\d{1,'}${MAX_SAFE_COMPONENT_LENGTH}})` +
-//    `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
-//    `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?`)
-//    createToken('COERCE', `${src[t.COERCEPLAIN]}(?:$|[^\\d])`)
-//    createToken('COERCEFULL', src[t.COERCEPLAIN] +
-//    `(?:${src[t.PRERELEASE]})?` +
-//    `(?:${src[t.BUILD]})?` +
-//    `(?:$|[^\\d])`)
-//    createToken('COERCERTL', src[t.COERCE], true)
-//    createToken('COERCERTLFULL', src[t.COERCEFULL], true)
-
-    // Tilde ranges.
-    // Meaning is "reasonably at or greater than"
-    private val LONETILDE = "(?:~>?)".toRegex()
-
-    val TILDE_TRIM = "(\\s*)$LONETILDE\\s+".toRegex()
-//    exports.tildeTrimReplace = '$1~'
-
-    val TILDE = "^$LONETILDE($X_RANGE_PLAIN)$".toRegex()
-    val TILDE_LOOSE = "^$LONETILDE($X_RANGE_PLAIN_LOOSE)$".toRegex()
-
-    // Caret ranges.
-    // Meaning is "at least and backwards compatible with"
-    private val LONECARET = "(?:\\^)".toRegex()
-
-    val CARET_TRIM = "(\\s*)$LONECARET\\s+".toRegex()
-//    exports.caretTrimReplace = '$1^'
-
-    val CARET = "^$LONECARET$X_RANGE_PLAIN$".toRegex()
-    val CARET_LOOSE = "^$LONECARET$X_RANGE_PLAIN_LOOSE$".toRegex()
-
-    // A simple gt/lt/eq thing, or just "" to indicate "any version"
-    private val COMPARATOR = "^$GTLT\\s*($FULL_PLAIN)$|\\^$".toRegex()
-
-    // An expression to strip any whitespace between the gtlt and the thing
-    // it modifies, so that `> 1.2.3` ==> `>1.2.3`
-    val COMPARATOR_TRIM = "(\\s*)$GTLT\\s*($LOOSE_PLAIN|$X_RANGE_PLAIN)".toRegex()
-//    exports.comparatorTrimReplace = '$1$2$3'
-
-    // Something like `1.2.3 - 1.2.4`
-    // Note that these all use the loose form, because they'll be
-    // checked against either the strict or loose comparator form
-    // later.
-    val HYPHEN_RANGE = "^\\s*($X_RANGE_PLAIN)\\s*-\\s*($X_RANGE_PLAIN)\\s*$".toRegex()
-    val HYPHEN_RANGE_LOOSE = "^\\s*($X_RANGE_PLAIN_LOOSE)\\s*-\\s*($X_RANGE_PLAIN_LOOSE)\\s*$".toRegex()
-
-    // Star ranges basically just allow anything at all.
-    val STAR = "([<>])?=?\\s*\\*".toRegex()
-
-    // >=0.0.0 is like a star
-    private val GTE0 = "^\\s*>=\\s*0\\.0\\.0\\s*$".toRegex()
-
-
-//createToken('GTE0PRE', '^\\s*>=\\s*0\\.0\\.0-0\\s*$')
+    val STAR = Regex("""([<>])?=?\s*\*""")
 
 }
