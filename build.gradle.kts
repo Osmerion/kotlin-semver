@@ -44,8 +44,8 @@ kotlin {
     applyDefaultHierarchyTemplate()
 
     compilerOptions {
-        apiVersion = KotlinVersion.KOTLIN_2_2
-        languageVersion = KotlinVersion.KOTLIN_2_2
+        apiVersion = KotlinVersion.KOTLIN_2_5
+        languageVersion = KotlinVersion.KOTLIN_2_5
     }
 
     // We don't support JS because we use RegEx features that have only been added in es2018 and Kotlin/JS is barely even at es2015
@@ -101,7 +101,6 @@ kotlin {
 
     tvosSimulatorArm64()
 
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
         nodejs()
@@ -109,7 +108,7 @@ kotlin {
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        nodejs()
+        wasmtime()
     }
 
     watchosArm64()

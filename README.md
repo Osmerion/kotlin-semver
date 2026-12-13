@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=for-the-badge&label=License)](https://github.com/Osmerion/kotlin-semver/blob/master/LICENSE)
 [![Maven Central](https://img.shields.io/maven-central/v/com.osmerion.kotlin-semver/kotlin-semver.svg?style=for-the-badge&label=Maven%20Central)](https://central.sonatype.com/artifact/com.osmerion.kotlin-semver/kotlin-semver)
-![Kotlin](https://img.shields.io/badge/Kotlin-2%2E2-green.svg?style=for-the-badge&color=a97bff&logo=Kotlin)
+![Kotlin](https://img.shields.io/badge/Kotlin-2%2E5-green.svg?style=for-the-badge&color=a97bff&logo=Kotlin)
 ![Java](https://img.shields.io/badge/Java-17-green.svg?style=for-the-badge&color=b07219&logo=Java)
 
 A [Kotlin Multiplatform](https://kotlinlang.org/docs/mpp-intro.html) implementation of the [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
