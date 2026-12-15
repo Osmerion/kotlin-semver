@@ -27,10 +27,6 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 # https://github.com/Kotlin/dokka
 dokka = { id = "org.jetbrains.dokka", version = "2.3.1" }
 
-# org.jetbrains.kotlinx.binary-compatibility-validator - binary-compatibility-validator
-# https://github.com/Kotlin/binary-compatibility-validator
-binary-compatibility-validator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version = "0.18.2" }
-
 # org.jetbrains.kotlin - Kotlin Gradle plugin
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

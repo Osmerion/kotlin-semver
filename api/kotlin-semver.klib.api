@@ -1,0 +1,177 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.osmerion.kotlin-semver:kotlin-semver>
+open annotation class com.osmerion.kotlin.semver.constraints/ExperimentalConstraintApi : kotlin/Annotation { // com.osmerion.kotlin.semver.constraints/ExperimentalConstraintApi|null[0]
+    constructor <init>() // com.osmerion.kotlin.semver.constraints/ExperimentalConstraintApi.<init>|<init>(){}[0]
+}
+
+abstract interface com.osmerion.kotlin.semver.constraints/VersionPredicate { // com.osmerion.kotlin.semver.constraints/VersionPredicate|null[0]
+    abstract val comparators // com.osmerion.kotlin.semver.constraints/VersionPredicate.comparators|{}comparators[0]
+        abstract fun <get-comparators>(): kotlin.collections/Set<com.osmerion.kotlin.semver.constraints/VersionComparator> // com.osmerion.kotlin.semver.constraints/VersionPredicate.comparators.<get-comparators>|<get-comparators>(){}[0]
+}
+
+abstract interface com.osmerion.kotlin.semver/ConstraintFormat { // com.osmerion.kotlin.semver/ConstraintFormat|null[0]
+    abstract fun parse(kotlin/CharSequence): kotlin/Pair<kotlin.collections/List<kotlin.collections/List<com.osmerion.kotlin.semver.constraints/VersionPredicate>>, com.osmerion.kotlin.semver/Version?> // com.osmerion.kotlin.semver/ConstraintFormat.parse|parse(kotlin.CharSequence){}[0]
+    abstract fun toString(kotlin.collections/List<kotlin.collections/List<com.osmerion.kotlin.semver.constraints/VersionPredicate>>): kotlin/String // com.osmerion.kotlin.semver/ConstraintFormat.toString|toString(kotlin.collections.List<kotlin.collections.List<com.osmerion.kotlin.semver.constraints.VersionPredicate>>){}[0]
+}
+
+abstract class com.osmerion.kotlin.semver.constraints/RangePredicate : com.osmerion.kotlin.semver.constraints/VersionPredicate { // com.osmerion.kotlin.semver.constraints/RangePredicate|null[0]
+    constructor <init>(com.osmerion.kotlin.semver/Version?, com.osmerion.kotlin.semver/Version?) // com.osmerion.kotlin.semver.constraints/RangePredicate.<init>|<init>(com.osmerion.kotlin.semver.Version?;com.osmerion.kotlin.semver.Version?){}[0]
+
+    open val comparators // com.osmerion.kotlin.semver.constraints/RangePredicate.comparators|{}comparators[0]
+        open fun <get-comparators>(): kotlin.collections/Set<com.osmerion.kotlin.semver.constraints/VersionComparator> // com.osmerion.kotlin.semver.constraints/RangePredicate.comparators.<get-comparators>|<get-comparators>(){}[0]
+
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.osmerion.kotlin.semver.constraints/RangePredicate.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.osmerion.kotlin.semver.constraints/RangePredicate.hashCode|hashCode(){}[0]
+}
+
+final class com.osmerion.kotlin.semver.constraints/VersionComparator { // com.osmerion.kotlin.semver.constraints/VersionComparator|null[0]
+    constructor <init>(com.osmerion.kotlin.semver.constraints/VersionComparator.Op, com.osmerion.kotlin.semver/Version) // com.osmerion.kotlin.semver.constraints/VersionComparator.<init>|<init>(com.osmerion.kotlin.semver.constraints.VersionComparator.Op;com.osmerion.kotlin.semver.Version){}[0]
+
+    final val op // com.osmerion.kotlin.semver.constraints/VersionComparator.op|{}op[0]
+        final fun <get-op>(): com.osmerion.kotlin.semver.constraints/VersionComparator.Op // com.osmerion.kotlin.semver.constraints/VersionComparator.op.<get-op>|<get-op>(){}[0]
+    final val reference // com.osmerion.kotlin.semver.constraints/VersionComparator.reference|{}reference[0]
+        final fun <get-reference>(): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver.constraints/VersionComparator.reference.<get-reference>|<get-reference>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.osmerion.kotlin.semver.constraints/VersionComparator.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.osmerion.kotlin.semver.constraints/VersionComparator.hashCode|hashCode(){}[0]
+
+    final enum class Op : kotlin/Enum<com.osmerion.kotlin.semver.constraints/VersionComparator.Op> { // com.osmerion.kotlin.semver.constraints/VersionComparator.Op|null[0]
+        enum entry EQ // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.EQ|null[0]
+        enum entry GTE // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.GTE|null[0]
+        enum entry LT // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.LT|null[0]
+        enum entry NEQ // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.NEQ|null[0]
+
+        final val entries // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<com.osmerion.kotlin.semver.constraints/VersionComparator.Op> // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): com.osmerion.kotlin.semver.constraints/VersionComparator.Op // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<com.osmerion.kotlin.semver.constraints/VersionComparator.Op> // com.osmerion.kotlin.semver.constraints/VersionComparator.Op.values|values#static(){}[0]
+    }
+}
+
+final class com.osmerion.kotlin.semver/ConstraintFormatException : kotlin/IllegalArgumentException // com.osmerion.kotlin.semver/ConstraintFormatException|null[0]
+
+final class com.osmerion.kotlin.semver/Version : kotlin/Comparable<com.osmerion.kotlin.semver/Version> { // com.osmerion.kotlin.semver/Version|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/String? = ..., kotlin/String? = ...) // com.osmerion.kotlin.semver/Version.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.String?;kotlin.String?){}[0]
+
+    final val buildMetadata // com.osmerion.kotlin.semver/Version.buildMetadata|{}buildMetadata[0]
+        final fun <get-buildMetadata>(): kotlin/String? // com.osmerion.kotlin.semver/Version.buildMetadata.<get-buildMetadata>|<get-buildMetadata>(){}[0]
+    final val isNormal // com.osmerion.kotlin.semver/Version.isNormal|{}isNormal[0]
+        final fun <get-isNormal>(): kotlin/Boolean // com.osmerion.kotlin.semver/Version.isNormal.<get-isNormal>|<get-isNormal>(){}[0]
+    final val isPreRelease // com.osmerion.kotlin.semver/Version.isPreRelease|{}isPreRelease[0]
+        final fun <get-isPreRelease>(): kotlin/Boolean // com.osmerion.kotlin.semver/Version.isPreRelease.<get-isPreRelease>|<get-isPreRelease>(){}[0]
+    final val isStable // com.osmerion.kotlin.semver/Version.isStable|{}isStable[0]
+        final fun <get-isStable>(): kotlin/Boolean // com.osmerion.kotlin.semver/Version.isStable.<get-isStable>|<get-isStable>(){}[0]
+    final val major // com.osmerion.kotlin.semver/Version.major|{}major[0]
+        final fun <get-major>(): kotlin/Int // com.osmerion.kotlin.semver/Version.major.<get-major>|<get-major>(){}[0]
+    final val minor // com.osmerion.kotlin.semver/Version.minor|{}minor[0]
+        final fun <get-minor>(): kotlin/Int // com.osmerion.kotlin.semver/Version.minor.<get-minor>|<get-minor>(){}[0]
+    final val patch // com.osmerion.kotlin.semver/Version.patch|{}patch[0]
+        final fun <get-patch>(): kotlin/Int // com.osmerion.kotlin.semver/Version.patch.<get-patch>|<get-patch>(){}[0]
+    final val preRelease // com.osmerion.kotlin.semver/Version.preRelease|{}preRelease[0]
+        final fun <get-preRelease>(): kotlin/String? // com.osmerion.kotlin.semver/Version.preRelease.<get-preRelease>|<get-preRelease>(){}[0]
+
+    final fun compareTo(com.osmerion.kotlin.semver/Version): kotlin/Int // com.osmerion.kotlin.semver/Version.compareTo|compareTo(com.osmerion.kotlin.semver.Version){}[0]
+    final fun component1(): kotlin/Int // com.osmerion.kotlin.semver/Version.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.osmerion.kotlin.semver/Version.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // com.osmerion.kotlin.semver/Version.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.osmerion.kotlin.semver/Version.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.osmerion.kotlin.semver/Version.component5|component5(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/String? = ..., kotlin/String? = ...): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.copy|copy(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.osmerion.kotlin.semver/Version.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.osmerion.kotlin.semver/Version.hashCode|hashCode(){}[0]
+    final fun removeBuildMetadata(): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.removeBuildMetadata|removeBuildMetadata(){}[0]
+    final fun removePreRelease(): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.removePreRelease|removePreRelease(){}[0]
+    final fun satisfies(com.osmerion.kotlin.semver/VersionConstraint): kotlin/Boolean // com.osmerion.kotlin.semver/Version.satisfies|satisfies(com.osmerion.kotlin.semver.VersionConstraint){}[0]
+    final fun satisfiesAll(kotlin.collections/Iterable<com.osmerion.kotlin.semver/VersionConstraint>): kotlin/Boolean // com.osmerion.kotlin.semver/Version.satisfiesAll|satisfiesAll(kotlin.collections.Iterable<com.osmerion.kotlin.semver.VersionConstraint>){}[0]
+    final fun satisfiesAny(kotlin.collections/Iterable<com.osmerion.kotlin.semver/VersionConstraint>): kotlin/Boolean // com.osmerion.kotlin.semver/Version.satisfiesAny|satisfiesAny(kotlin.collections.Iterable<com.osmerion.kotlin.semver.VersionConstraint>){}[0]
+    final fun toNextMajor(kotlin/String? = ...): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.toNextMajor|toNextMajor(kotlin.String?){}[0]
+    final fun toNextMinor(kotlin/String? = ...): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.toNextMinor|toNextMinor(kotlin.String?){}[0]
+    final fun toNextPatch(kotlin/String? = ...): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.toNextPatch|toNextPatch(kotlin.String?){}[0]
+    final fun toNormalVersion(): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.toNormalVersion|toNormalVersion(){}[0]
+    final fun toString(): kotlin/String // com.osmerion.kotlin.semver/Version.toString|toString(){}[0]
+
+    final object Companion { // com.osmerion.kotlin.semver/Version.Companion|null[0]
+        final fun parse(kotlin/CharSequence, kotlin/Boolean = ...): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver/Version.Companion.parse|parse(kotlin.CharSequence;kotlin.Boolean){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.osmerion.kotlin.semver/Version> // com.osmerion.kotlin.semver/Version.Companion.serializer|serializer(){}[0]
+        final fun tryParse(kotlin/CharSequence, kotlin/Boolean = ...): com.osmerion.kotlin.semver/Version? // com.osmerion.kotlin.semver/Version.Companion.tryParse|tryParse(kotlin.CharSequence;kotlin.Boolean){}[0]
+    }
+}
+
+final class com.osmerion.kotlin.semver/VersionConstraint { // com.osmerion.kotlin.semver/VersionConstraint|null[0]
+    final val preferredVersion // com.osmerion.kotlin.semver/VersionConstraint.preferredVersion|{}preferredVersion[0]
+        final fun <get-preferredVersion>(): com.osmerion.kotlin.semver/Version? // com.osmerion.kotlin.semver/VersionConstraint.preferredVersion.<get-preferredVersion>|<get-preferredVersion>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.osmerion.kotlin.semver/VersionConstraint.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.osmerion.kotlin.semver/VersionConstraint.hashCode|hashCode(){}[0]
+    final fun isSatisfiedBy(com.osmerion.kotlin.semver/Version): kotlin/Boolean // com.osmerion.kotlin.semver/VersionConstraint.isSatisfiedBy|isSatisfiedBy(com.osmerion.kotlin.semver.Version){}[0]
+    final fun isSatisfiedBy(com.osmerion.kotlin.semver/Version, kotlin/Boolean): kotlin/Boolean // com.osmerion.kotlin.semver/VersionConstraint.isSatisfiedBy|isSatisfiedBy(com.osmerion.kotlin.semver.Version;kotlin.Boolean){}[0]
+    final fun isSatisfiedByAll(kotlin.collections/Iterable<com.osmerion.kotlin.semver/Version>): kotlin/Boolean // com.osmerion.kotlin.semver/VersionConstraint.isSatisfiedByAll|isSatisfiedByAll(kotlin.collections.Iterable<com.osmerion.kotlin.semver.Version>){}[0]
+    final fun isSatisfiedByAny(kotlin.collections/Iterable<com.osmerion.kotlin.semver/Version>): kotlin/Boolean // com.osmerion.kotlin.semver/VersionConstraint.isSatisfiedByAny|isSatisfiedByAny(kotlin.collections.Iterable<com.osmerion.kotlin.semver.Version>){}[0]
+    final fun toString(): kotlin/String // com.osmerion.kotlin.semver/VersionConstraint.toString|toString(){}[0]
+
+    final object Companion { // com.osmerion.kotlin.semver/VersionConstraint.Companion|null[0]
+        final fun parse(kotlin/CharSequence, com.osmerion.kotlin.semver/ConstraintFormat = ...): com.osmerion.kotlin.semver/VersionConstraint // com.osmerion.kotlin.semver/VersionConstraint.Companion.parse|parse(kotlin.CharSequence;com.osmerion.kotlin.semver.ConstraintFormat){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.osmerion.kotlin.semver/VersionConstraint> // com.osmerion.kotlin.semver/VersionConstraint.Companion.serializer|serializer(){}[0]
+        final fun tryParse(kotlin/CharSequence, com.osmerion.kotlin.semver/ConstraintFormat = ...): com.osmerion.kotlin.semver/VersionConstraint? // com.osmerion.kotlin.semver/VersionConstraint.Companion.tryParse|tryParse(kotlin.CharSequence;com.osmerion.kotlin.semver.ConstraintFormat){}[0]
+    }
+}
+
+final class com.osmerion.kotlin.semver/VersionFormatException : kotlin/IllegalArgumentException // com.osmerion.kotlin.semver/VersionFormatException|null[0]
+
+open class com.osmerion.kotlin.semver.serializers/ConstraintSerializer : kotlinx.serialization/KSerializer<com.osmerion.kotlin.semver/VersionConstraint> { // com.osmerion.kotlin.semver.serializers/ConstraintSerializer|null[0]
+    constructor <init>(com.osmerion.kotlin.semver/ConstraintFormat) // com.osmerion.kotlin.semver.serializers/ConstraintSerializer.<init>|<init>(com.osmerion.kotlin.semver.ConstraintFormat){}[0]
+
+    open val descriptor // com.osmerion.kotlin.semver.serializers/ConstraintSerializer.descriptor|{}descriptor[0]
+        open fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.osmerion.kotlin.semver.serializers/ConstraintSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    open fun deserialize(kotlinx.serialization.encoding/Decoder): com.osmerion.kotlin.semver/VersionConstraint // com.osmerion.kotlin.semver.serializers/ConstraintSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    open fun serialize(kotlinx.serialization.encoding/Encoder, com.osmerion.kotlin.semver/VersionConstraint) // com.osmerion.kotlin.semver.serializers/ConstraintSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.osmerion.kotlin.semver.VersionConstraint){}[0]
+}
+
+sealed class com.osmerion.kotlin.semver.constraints.maven/MavenConstraintFormat : com.osmerion.kotlin.semver/ConstraintFormat { // com.osmerion.kotlin.semver.constraints.maven/MavenConstraintFormat|null[0]
+    open fun parse(kotlin/CharSequence): kotlin/Pair<kotlin.collections/List<kotlin.collections/List<com.osmerion.kotlin.semver.constraints/VersionPredicate>>, com.osmerion.kotlin.semver/Version?> // com.osmerion.kotlin.semver.constraints.maven/MavenConstraintFormat.parse|parse(kotlin.CharSequence){}[0]
+    open fun toString(kotlin.collections/List<kotlin.collections/List<com.osmerion.kotlin.semver.constraints/VersionPredicate>>): kotlin/String // com.osmerion.kotlin.semver.constraints.maven/MavenConstraintFormat.toString|toString(kotlin.collections.List<kotlin.collections.List<com.osmerion.kotlin.semver.constraints.VersionPredicate>>){}[0]
+
+    final object Default : com.osmerion.kotlin.semver.constraints.maven/MavenConstraintFormat // com.osmerion.kotlin.semver.constraints.maven/MavenConstraintFormat.Default|null[0]
+}
+
+sealed class com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat : com.osmerion.kotlin.semver/ConstraintFormat { // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat|null[0]
+    final val includePreRelease // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.includePreRelease|{}includePreRelease[0]
+        final fun <get-includePreRelease>(): kotlin/Boolean // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.includePreRelease.<get-includePreRelease>|<get-includePreRelease>(){}[0]
+    final val isStrict // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.isStrict|{}isStrict[0]
+        final fun <get-isStrict>(): kotlin/Boolean // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.isStrict.<get-isStrict>|<get-isStrict>(){}[0]
+
+    open fun parse(kotlin/CharSequence): kotlin/Pair<kotlin.collections/List<kotlin.collections/List<com.osmerion.kotlin.semver.constraints/VersionPredicate>>, com.osmerion.kotlin.semver/Version?> // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.parse|parse(kotlin.CharSequence){}[0]
+    open fun toString(kotlin.collections/List<kotlin.collections/List<com.osmerion.kotlin.semver.constraints/VersionPredicate>>): kotlin/String // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.toString|toString(kotlin.collections.List<kotlin.collections.List<com.osmerion.kotlin.semver.constraints.VersionPredicate>>){}[0]
+
+    final class Custom : com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat { // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.Custom|null[0]
+        constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ...) // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.Custom.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
+    }
+
+    final object Default : com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat // com.osmerion.kotlin.semver.constraints.npm/NpmConstraintFormat.Default|null[0]
+}
+
+final object com.osmerion.kotlin.semver.serializers/DefaultConstraintSerializer : com.osmerion.kotlin.semver.serializers/ConstraintSerializer // com.osmerion.kotlin.semver.serializers/DefaultConstraintSerializer|null[0]
+
+final object com.osmerion.kotlin.semver.serializers/LooseVersionSerializer : kotlinx.serialization/KSerializer<com.osmerion.kotlin.semver/Version> { // com.osmerion.kotlin.semver.serializers/LooseVersionSerializer|null[0]
+    final val descriptor // com.osmerion.kotlin.semver.serializers/LooseVersionSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.osmerion.kotlin.semver.serializers/LooseVersionSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver.serializers/LooseVersionSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.osmerion.kotlin.semver/Version) // com.osmerion.kotlin.semver.serializers/LooseVersionSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.osmerion.kotlin.semver.Version){}[0]
+}
+
+final object com.osmerion.kotlin.semver.serializers/VersionSerializer : kotlinx.serialization/KSerializer<com.osmerion.kotlin.semver/Version> { // com.osmerion.kotlin.semver.serializers/VersionSerializer|null[0]
+    final val descriptor // com.osmerion.kotlin.semver.serializers/VersionSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.osmerion.kotlin.semver.serializers/VersionSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.osmerion.kotlin.semver/Version // com.osmerion.kotlin.semver.serializers/VersionSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.osmerion.kotlin.semver/Version) // com.osmerion.kotlin.semver.serializers/VersionSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.osmerion.kotlin.semver.Version){}[0]
+}

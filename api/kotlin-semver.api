@@ -63,7 +63,6 @@ public final class com/osmerion/kotlin/semver/Version$Companion {
 
 public final class com/osmerion/kotlin/semver/VersionConstraint {
 	public static final field Companion Lcom/osmerion/kotlin/semver/VersionConstraint$Companion;
-	public synthetic fun <init> (Ljava/util/List;Lcom/osmerion/kotlin/semver/ConstraintFormat;Lcom/osmerion/kotlin/semver/Version;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getPreferredVersion ()Lcom/osmerion/kotlin/semver/Version;
 	public fun hashCode ()I
@@ -134,7 +133,6 @@ public final class com/osmerion/kotlin/semver/constraints/maven/MavenConstraintF
 
 public abstract class com/osmerion/kotlin/semver/constraints/npm/NpmConstraintFormat : com/osmerion/kotlin/semver/ConstraintFormat {
 	public static final field Default Lcom/osmerion/kotlin/semver/constraints/npm/NpmConstraintFormat$Default;
-	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (ZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getIncludePreRelease ()Z
 	public final fun isStrict ()Z
