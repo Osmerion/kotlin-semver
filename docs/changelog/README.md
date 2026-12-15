@@ -4,6 +4,7 @@
 
 ### Version History
 
+* ????-??-?? [1.1.0](1.1.0.md) (TBD; work in progress)
 * 2026-12-14 [1.0.0](1.0.0.md) (latest)
 * 2026-02-03 [0.1.0](0.1.0.md)
 
